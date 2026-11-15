@@ -1,0 +1,31 @@
+# coach on the Raspberry Pi, behind nginx and cloudflared. deploy/deploy.sh links this
+# file into /etc/systemd/system, so edits ship with the next deploy.
+
+[Unit]
+Description=Coach weightlifting app
+After=network.target
+
+[Service]
+User=jon
+Group=jon
+WorkingDirectory=/srv/coach/app/backend
+EnvironmentFile=/srv/coach/env
+# One sync worker: no WAL and a session write on every request, so a second worker
+# would just add "database is locked" risk for no gain at this load.
+ExecStart=/srv/coach/venv/bin/gunicorn config.wsgi:application \
+    --workers 1 \
+    --bind 127.0.0.1:8000 \
+    --timeout 30
+Restart=always
+RestartSec=3
+
+# It runs as jon, so fence it in: code and the uv-managed interpreter (in ~/.local)
+# read-only, the database directory read-write, nothing else.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/srv/coach/data
+
+[Install]
+WantedBy=multi-user.target
