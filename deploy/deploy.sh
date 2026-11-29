@@ -46,6 +46,9 @@ on_mac() {
 
     say "Building $(git rev-parse --short HEAD) from a clean export"
     stage=$(mktemp -d)
+    # mktemp makes it 700, and rsync -a copies that onto /srv/$APP/app, where nginx
+    # (www-data) has to get through to read the static files.
+    chmod 755 "$stage"
     trap 'rm -rf "$stage"' EXIT
     git archive HEAD | tar -x -C "$stage"
     git rev-parse HEAD > "$stage/REVISION"
