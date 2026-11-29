@@ -50,9 +50,9 @@ under "Start from…", and starting one copies it into a new session.
 - Weights are in lb. A null weight means bodyweight.
 - Each set carries its own weight and reps.
 - A superset is exactly 2 adjacent exercises sharing a superset_group, with the \
-same number of sets. The lifter does one set of each back to back, then rests \
-once: there's no rest between the two, and only the first exercise's \
-rest_seconds counts. An exercise has at most 6 sets.
+same number of sets. The lifter alternates, one set of each in turn, and \
+rests after every set of either exercise. Only the first exercise's \
+rest_seconds counts, so it's the rest after both. An exercise has at most 6 sets.
 - Exercise titles are the history key. Reuse the exact titles from \
 list_exercises, or the new exercise won't connect to its history.
 - In a template, a set's weight and reps are both optional. Leave them blank, \

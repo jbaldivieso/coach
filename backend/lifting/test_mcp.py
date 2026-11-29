@@ -212,7 +212,7 @@ class TestInitialize:
         assert result["capabilities"] == {"tools": {}}
         assert result["serverInfo"]["name"] == "coach"
         instructions = result["instructions"]
-        for phrase in ["lb", "bodyweight", "superset_group", "exactly 2", "rests once", "list_exercises", "6 sets"]:
+        for phrase in ["lb", "bodyweight", "superset_group", "exactly 2", "rests after every set", "list_exercises", "6 sets"]:
             assert phrase in instructions
 
 

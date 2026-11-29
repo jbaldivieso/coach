@@ -171,14 +171,14 @@ class TemplateExerciseInputSchema(Schema):
     )
     rest_seconds: int = Field(
         description="Rest after each set. In a superset, the first exercise's rest is the only one: "
-        "it's taken once, after a set of both exercises",
+        "it's taken after every set of either exercise",
         json_schema_extra={"minimum": 0},
     )
     comments: str = Field("", description="Notes for the lifter, carried into the session's exercise comments")
     superset_group: Optional[int] = Field(
         None,
         description="The same number on exactly 2 adjacent exercises makes them a superset: one set of "
-        "each back to back, then one rest. Both need the same number of sets. Null for a lone exercise",
+        "each in turn, resting after each one. Both need the same number of sets. Null for a lone exercise",
     )
 
 

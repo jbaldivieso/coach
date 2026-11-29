@@ -111,14 +111,44 @@ describe("TrackView", () => {
   });
 
   it("ignores a double tap instead of logging the next set", async () => {
-    // A superset mid-round: no rest screen comes up to cover the button
-    const { wrapper, store } = await mountTrack([exercise(10, "Bench", [false], 1), exercise(11, "Row", [false], 1), exercise(12, "Curl", [false])]);
+    // No rest, so no rest screen comes up to cover the button
+    const exercises = [exercise(10, "Bench", [false, false]), exercise(11, "Curl", [false])];
+    exercises[0]!.rest_seconds = 0;
+    const { wrapper, store } = await mountTrack(exercises);
     await wrapper.find(".dock button").trigger("click");
     await wrapper.find(".dock button").trigger("click");
     await flushPromises();
 
     expect(store.exercises[0]!.sets[0]!.done).toBe(true);
-    expect(store.exercises[1]!.sets[0]!.done).toBe(false);
+    expect(store.exercises[0]!.sets[1]!.done).toBe(false);
+    wrapper.unmount();
+  });
+
+  it("rests after each set of a superset, A's as well as B's", async () => {
+    const a = await mountTrack([exercise(10, "Bench", [false, false], 1), exercise(11, "Row", [false, false], 1)]);
+    await a.wrapper.find(".dock button").trigger("click");
+    await flushPromises();
+    expect(a.store.exercises[0]!.sets[0]!.done).toBe(true);
+    expect(a.store.rest).toMatchObject({ total: 90, label: "Bench" });
+    expect(a.wrapper.find(".rest").exists()).toBe(true);
+    a.store.endRest();
+    a.wrapper.unmount();
+
+    setActivePinia(createPinia());
+    const b = await mountTrack([exercise(10, "Bench", [true, false], 1), exercise(11, "Row", [false, false], 1)]);
+    await b.wrapper.find(".dock button").trigger("click");
+    await flushPromises();
+    expect(b.store.exercises[1]!.sets[0]!.done).toBe(true);
+    expect(b.store.rest).toMatchObject({ total: 90, label: "Row" });
+    b.wrapper.unmount();
+  });
+
+  it("skips the rest after a superset's last set", async () => {
+    const { wrapper, store } = await mountTrack([exercise(10, "Bench", [true], 1), exercise(11, "Row", [false], 1), exercise(12, "Curl", [false])]);
+    await wrapper.find(".dock button").trigger("click");
+    await flushPromises();
+    expect(store.exercises[1]!.sets[0]!.done).toBe(true);
+    expect(store.rest).toBeNull();
     wrapper.unmount();
   });
 

@@ -6,7 +6,7 @@ import { useExerciseHistory } from "@/composables/useExerciseHistory";
 import { useRestAlarm } from "@/composables/useRestAlarm";
 import type { SetValues } from "@/types/lifting";
 import { formatSet, formatClock, formatShortDate } from "@/utils/format";
-import { memberLetter, roundCount, unitTitle } from "@/utils/session";
+import { memberLetter, roundCount } from "@/utils/session";
 import { clearUndoHistory } from "@/utils/ios";
 import { unlockAudio } from "@/utils/audio";
 import AppBar from "@/components/ui/AppBar.vue";
@@ -68,27 +68,18 @@ const isUnitsLastSet = computed(() => {
   if (!unit.value) return true;
   return unit.value.items.reduce((n, e) => n + e.sets.filter((s) => !s.done).length, 0) === 1;
 });
-const isLastInRound = computed(() => {
-  if (!unit.value || !position.value) return true;
-  const round = position.value.round;
-  return unit.value.items.slice(memberIndex.value + 1).every((e) => !e.sets[round] || e.sets[round]!.done);
-});
-
 const doneLabel = computed(() => {
   const values = formatSet({ weight: weight.value, reps: reps.value ?? 0 });
   if (!unit.value?.isSuperset) return isFinalSet.value ? `Done · ${values} · finish` : `Done · ${values}`;
   const letter = memberLetter(memberIndex.value);
-  if (isFinalSet.value) return `Done ${letter} · finish`;
-  return isLastInRound.value && !isUnitsLastSet.value ? `Done ${letter} · start rest` : `Done ${letter} · ${values}`;
+  return isFinalSet.value ? `Done ${letter} · finish` : `Done ${letter} · ${values}`;
 });
 
 const subline = computed(() => {
   if (!position.value) return "";
   const n = position.value.round + 1;
-  if (unit.value?.isSuperset) {
-    const lastLetter = memberLetter(unit.value.items.length - 1);
-    return `Round ${n} of ${rounds.value} · ${formatClock(rest.value)} rest after ${lastLetter}`;
-  }
+  // A superset rests after every set, A's as well as B's
+  if (unit.value?.isSuperset) return `Round ${n} of ${rounds.value} · rest ${formatClock(rest.value)} after each`;
   return `Set ${n} of ${rounds.value} · rest ${formatClock(rest.value)}`;
 });
 
@@ -119,9 +110,9 @@ async function done() {
   clearUndoHistory();
   const { exerciseIndex, round } = position.value;
   const finishing = isFinalSet.value;
-  const startsRest = isLastInRound.value && !isUnitsLastSet.value;
+  const startsRest = !isUnitsLastSet.value;
   const restSeconds = rest.value;
-  const label = unit.value ? unitTitle(unit.value) : "";
+  const label = exercise.value?.title ?? "";
   // The set is marked done at once; the save runs behind the rest screen, and
   // a failed one comes back in the retry banner
   const saving = store.logSet(exerciseIndex, round, { weight: weight.value, reps: reps.value ?? 0 });

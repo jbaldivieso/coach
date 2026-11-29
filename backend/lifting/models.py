@@ -71,7 +71,7 @@ class Exercise(models.Model):
     """An exercise within a lifting session.
 
     Adjacent exercises sharing a superset_group form a superset; the group's
-    rest comes from its first exercise.
+    rest comes from its first exercise and follows every set of either one.
     """
 
     title = models.CharField(max_length=100)

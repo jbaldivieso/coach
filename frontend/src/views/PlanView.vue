@@ -617,7 +617,7 @@ onMounted(load);
               <Icon name="link" size="sm" />
               <span class="ss-title">Superset · {{ unit.items[0]!.sets.length }} rounds</span>
               <button type="button" class="ss-rest" @click="restFor = unit.items[0]!">
-                <Icon name="clock" size="sm" />{{ formatClock(unit.items[0]!.rest_seconds) }} after each round
+                <Icon name="clock" size="sm" />{{ formatClock(unit.items[0]!.rest_seconds) }} after each set
               </button>
               <button v-if="isExpanded(unit)" type="button" class="fold" aria-label="Fold superset" @click="fold">
                 <Icon name="fold" />
@@ -764,7 +764,7 @@ onMounted(load);
     <Sheet :open="restFor !== null" title="Rest" @close="restFor = null">
       <template v-if="restFor">
         <p class="muted small sheet-note">
-          {{ restFor.superset_group !== null ? "After each round of the superset." : `After each set of ${restFor.title || "this exercise"}.` }}
+          {{ restFor.superset_group !== null ? "After each set of either exercise in the superset." : `After each set of ${restFor.title || "this exercise"}.` }}
         </p>
         <Stepper
           :model-value="restFor.rest_seconds"

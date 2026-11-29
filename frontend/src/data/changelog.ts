@@ -13,6 +13,17 @@ export interface ChangeGroup {
 /** Newest first. The first group drives the unread dot on the ⋯ menu. */
 export const changelog: ChangeGroup[] = [
   {
+    date: "2026-11-29",
+    teaser: "Supersets rest after every set",
+    changes: [
+      {
+        title: "Supersets rest after every set",
+        description:
+          "Finish A, rest. Finish B, rest. The superset's rest now follows every set of either exercise instead of only the end of each round. Nothing to set up: it uses the rest you already gave it.",
+      },
+    ],
+  },
+  {
     date: "2026-10-19",
     teaser: "Templates, and Claude as your coach",
     changes: [
