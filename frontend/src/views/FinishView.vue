@@ -55,7 +55,10 @@ async function finish() {
 }
 
 async function discard() {
-  if (!window.confirm("Throw away this session? Nothing was logged.")) return;
+  const question = nothingDone.value
+    ? "Throw away this session? Nothing was logged."
+    : `Delete this session and its ${pluralize(store.doneSetCount, "logged set")}?`;
+  if (!window.confirm(question)) return;
   const response = await api.delete(`/api/lifting/sessions/${sessionId.value}/`);
   if (response.error) {
     store.saveError = response.error;
@@ -112,6 +115,10 @@ onMounted(async () => {
           <span class="visually-hidden">Session comments</span>
           <textarea v-model="comments" placeholder="How did it go?" />
         </label>
+
+        <button v-if="!nothingDone" type="button" class="delete" :disabled="finishing" @click="discard">
+          Delete this session
+        </button>
       </template>
     </main>
 
@@ -139,5 +146,14 @@ onMounted(async () => {
 }
 .row-sub {
   margin-top: 4px;
+}
+.delete {
+  display: block;
+  margin: 28px auto 0;
+  min-height: 44px;
+  color: var(--alert);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 </style>

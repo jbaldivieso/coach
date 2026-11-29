@@ -21,6 +21,11 @@ export const changelog: ChangeGroup[] = [
         description:
           "Finish A, rest. Finish B, rest. The superset's rest now follows every set of either exercise instead of only the end of each round. Nothing to set up: it uses the rest you already gave it.",
       },
+      {
+        title: "Delete a session you started",
+        description:
+          "Started something you don't want to keep? Tap Finish and then Delete this session at the bottom. It works even after you've logged sets.",
+      },
     ],
   },
   {
