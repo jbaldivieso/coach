@@ -54,6 +54,8 @@ comments stay regular width. Supersets are the only striped (`--hazard`) element
 
 5. **PWA:** Screen Wake Lock API works better when installed as PWA on iOS.
 
+6. **Git:** Commit on the current branch, `main` included. Don't create a new branch to commit unless asked.
+
 ## File Locations
 
 | Purpose | Location |
