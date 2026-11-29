@@ -12,6 +12,8 @@ export default defineConfig({
   test: {
     environment: "happy-dom",
     globals: true,
+    // Node 25 ships its own localStorage global, which shadows happy-dom's.
+    execArgv: ["--no-experimental-webstorage"],
     include: ["src/**/*.{test,spec}.{js,ts,vue}"],
   },
 });
