@@ -163,4 +163,41 @@ describe("TrackView", () => {
     expect(router.currentRoute.value.name).toBe("track-finish");
     wrapper.unmount();
   });
+
+  it("edits an exercise's note in place, and the ✕ clears it for a new one", async () => {
+    const bench = exercise(10, "Bench", [false, false]);
+    bench.comments = "Pause on the chest";
+    const { wrapper, store } = await mountTrack([bench]);
+    const field = wrapper.find<HTMLTextAreaElement>('textarea[aria-label="Note on Bench"]');
+    expect(field.element.value).toBe("Pause on the chest");
+
+    await wrapper.find('button[aria-label="Clear Note on Bench"]').trigger("click");
+    expect(store.exercises[0]!.comments).toBe("");
+    expect(document.activeElement).toBe(field.element);
+    expect(wrapper.find('button[aria-label="Clear Note on Bench"]').exists()).toBe(false);
+
+    await field.setValue("Elbows ached");
+    expect(store.exercises[0]!.comments).toBe("Elbows ached");
+    wrapper.unmount();
+  });
+
+  it("edits the session note in place", async () => {
+    const { wrapper, store } = await mountTrack([exercise(10, "Bench", [false])]);
+    await wrapper.find('textarea[aria-label="Note on today"]').setValue("Slept badly");
+    expect(store.session!.comments).toBe("Slept badly");
+    wrapper.unmount();
+  });
+
+  it("puts the rest away to type in the note from the rest screen", async () => {
+    const { wrapper, store } = await mountTrack([exercise(10, "Bench", [false, false])]);
+    await wrapper.find(".dock button").trigger("click");
+    await flushPromises();
+    await wrapper.find(".rest .notelink").trigger("click");
+
+    expect(wrapper.find(".rest").exists()).toBe(false);
+    expect(store.rest).not.toBeNull();
+    expect(document.activeElement).toBe(wrapper.find('textarea[aria-label="Note on Bench"]').element);
+    store.endRest();
+    wrapper.unmount();
+  });
 });

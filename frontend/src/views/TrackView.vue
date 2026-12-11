@@ -18,6 +18,7 @@ import Stepper from "@/components/ui/Stepper.vue";
 import RestTimer from "@/components/RestTimer.vue";
 import AddExerciseSheet from "@/components/track/AddExerciseSheet.vue";
 import ModeSwitch from "@/components/track/ModeSwitch.vue";
+import NoteField from "@/components/track/NoteField.vue";
 
 const route = useRoute();
 const router = useRouter();
@@ -28,7 +29,6 @@ const { now } = useRestAlarm();
 
 const restVisible = ref(false);
 const addOpen = ref(false);
-const noteFor = ref<number | "session" | null>(null); // exercise index, or the whole session
 const editing = ref<{ exerciseIndex: number; setIndex: number; values: SetValues }[] | null>(null);
 const logging = ref(false);
 const strip = ref<HTMLElement | null>(null);
@@ -179,22 +179,13 @@ async function saveEdit() {
 
 // ---------- Notes ----------
 
-const noteText = computed({
-  get: () => {
-    if (noteFor.value === "session") return store.session?.comments ?? "";
-    return noteFor.value !== null ? (store.exercises[noteFor.value]?.comments ?? "") : "";
-  },
-  set: (text: string) => {
-    if (noteFor.value === "session") store.saveSessionNote(text);
-    else if (noteFor.value !== null) store.saveNote(noteFor.value, text);
-  },
-});
-const noteTitle = computed(() =>
-  noteFor.value === "session" ? "Note on today" : `Note · ${store.exercises[noteFor.value ?? -1]?.title ?? ""}`,
-);
+const exerciseNote = ref<InstanceType<typeof NoteField> | null>(null);
 
-function openNote(index: number | undefined) {
-  if (index !== undefined) noteFor.value = index;
+/** The rest screen's note link: put the rest away and type in the note on the page. */
+function noteFromRest() {
+  restVisible.value = false;
+  // Inside the tap, so iOS opens the keyboard
+  exerciseNote.value?.focus();
 }
 
 // ---------- Progress strip ----------
@@ -362,18 +353,15 @@ onUnmounted(() => {
             <SetChips :sets="lastOuting.sets" />
           </div>
 
-          <button type="button" class="noterow" :class="{ filled: exercise.comments }" @click="openNote(position.exerciseIndex)">
-            <Icon name="pencil" size="sm" />
-            <span v-if="exercise.comments"><small>Note on {{ exercise.title }}</small>{{ exercise.comments }}</span>
-            <span v-else>Note on {{ exercise.title }}…</span>
-          </button>
+          <NoteField
+            ref="exerciseNote"
+            :model-value="exercise.comments"
+            :label="`Note on ${exercise.title}`"
+            @update:model-value="(text) => store.saveNote(position!.exerciseIndex, text)"
+          />
         </template>
 
-        <button type="button" class="noterow" :class="{ filled: store.session.comments }" @click="noteFor = 'session'">
-          <Icon name="pencil" size="sm" />
-          <span v-if="store.session.comments"><small>Note on today</small>{{ store.session.comments }}</span>
-          <span v-else>Note on today…</span>
-        </button>
+        <NoteField :model-value="store.session.comments" label="Note on today" @update:model-value="store.saveSessionNote" />
       </template>
     </main>
 
@@ -389,20 +377,8 @@ onUnmounted(() => {
       :note-label="`Note on ${exercise?.title ?? 'this exercise'}`"
       @done="endRest"
       @hide="restVisible = false"
-      @note="openNote(position ? position.exerciseIndex : undefined)"
+      @note="noteFromRest"
     />
-
-    <Sheet :open="noteFor !== null" :title="noteTitle" @close="noteFor = null">
-      <label class="text-field">
-        <span class="visually-hidden">Note</span>
-        <textarea
-          v-model="noteText"
-          :placeholder="noteFor === 'session' ? 'How is it going?' : 'How did it feel? Anything to remember next time?'"
-        />
-      </label>
-      <p class="small muted sheet-hint">{{ noteFor === "session" ? "Saves as you type. Shows up again on Finish." : "Saves as you type." }}</p>
-      <Btn variant="primary" class="sheet-btn" @click="noteFor = null">Done</Btn>
-    </Sheet>
 
     <Sheet :open="editing !== null" title="Correct set" @close="editing = null">
       <div v-for="item in editing ?? []" :key="item.exerciseIndex" class="edit-item">
@@ -636,36 +612,9 @@ onUnmounted(() => {
   width: 44px;
   line-height: 1.2;
 }
-.noterow {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-  width: 100%;
-  min-height: 44px;
-  margin-top: 10px;
-  padding: 10px 12px;
-  border: 1.5px dashed #b4b6b2;
-  border-radius: var(--r);
-  color: var(--muted);
-  font-size: 14px;
-  text-align: left;
-}
-.noterow.filled {
-  border: 1.5px solid var(--k);
-  background: var(--card);
-  color: var(--k);
-}
-.noterow small {
-  display: block;
-  color: var(--muted);
-  font-size: 12px;
-}
 .all-done {
   display: grid;
   gap: 8px;
-}
-.sheet-hint {
-  margin-top: 6px;
 }
 .sheet-btn {
   width: 100%;
